@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1.4
 FROM alokkusingh/graalvm-ce:23.1.2-java21-v2-arm64 AS builder
 ARG JAR_FILE
 # Note: native-image is already in above base image (above)
@@ -5,12 +6,10 @@ ARG JAR_FILE
 COPY src /home/app/src
 COPY pom.xml /home/app
 COPY native /home/app/native
-COPY settings.xml $M2_HOME/conf/settings.xml
 WORKDIR /home/app
 RUN ls /home/app
-RUN cat $M2_HOME/conf/settings.xml
 RUN echo $M2_HOME
-RUN mvn clean package -Pnative
+RUN --mount=type=secret,id=maven-settings,target=/usr/share/maven/conf/settings.xml mvn clean package -Pnative
 
 FROM arm64v8/ubuntu:focal
 MAINTAINER Alok Singh (alok.ku.singh@gmail.com)

@@ -1,5 +1,7 @@
 package com.alok.home.service;
 
+import com.alok.home.audit.AuditEventClient;
+import com.alok.home.audit.AuditEventRequest;
 import com.alok.home.commons.utils.annotation.compiletime.CompileTimeInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -9,6 +11,12 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 public class CacheService {
+
+    private final AuditEventClient auditEventClient;
+
+    public CacheService(AuditEventClient auditEventClient) {
+        this.auditEventClient = auditEventClient;
+    }
     //private CacheManager cacheManager;
 
     //public CacheService(CacheManager cacheManager) {
@@ -27,6 +35,18 @@ public class CacheService {
 
     @Scheduled(fixedRate = 3600000)
     public void evictAllCachesAtIntervals() {
-        evictAllCaches();
+        try {
+            evictAllCaches();
+            auditEventClient.record(new AuditEventRequest(
+                    "system", "SCHEDULED_ACTIVITY", "home-api-service", "cache.evict-all",
+                    null, null, "SUCCESS", null
+            ));
+        } catch (RuntimeException exception) {
+            auditEventClient.record(new AuditEventRequest(
+                    "system", "SCHEDULED_ACTIVITY", "home-api-service", "cache.evict-all",
+                    null, null, "FAILURE", null
+            ));
+            throw exception;
+        }
     }
 }
