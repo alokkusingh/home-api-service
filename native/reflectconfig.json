@@ -40,7 +40,7 @@
     "allDeclaredMethods": true
   },
   {
-    "name" : "com.alok.home.audit.AuditEventRequest",
+    "name" : "com.alok.home.commons.audit.model.AuditEventRequest",
     "allDeclaredFields": true,
     "allDeclaredConstructors": true,
     "allDeclaredMethods": true

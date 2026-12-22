@@ -1,7 +1,9 @@
 package com.alok.home.service;
 
-import com.alok.home.audit.AuditEventClient;
-import com.alok.home.audit.AuditEventRequest;
+import com.alok.home.commons.audit.client.AuditEventClient;
+import com.alok.home.commons.audit.model.AuditEventCategory;
+import com.alok.home.commons.audit.model.AuditEventRequest;
+import com.alok.home.commons.audit.model.AuditOutcome;
 import com.alok.home.commons.utils.annotation.compiletime.CompileTimeInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -38,13 +40,13 @@ public class CacheService {
         try {
             evictAllCaches();
             auditEventClient.record(new AuditEventRequest(
-                    "system", "SCHEDULED_ACTIVITY", "home-api-service", "cache.evict-all",
-                    null, null, "SUCCESS", null
+                    "system", AuditEventCategory.SCHEDULED_ACTIVITY, "home-api-service", "cache.evict-all",
+                    null, null, AuditOutcome.SUCCESS, null
             ));
         } catch (RuntimeException exception) {
             auditEventClient.record(new AuditEventRequest(
-                    "system", "SCHEDULED_ACTIVITY", "home-api-service", "cache.evict-all",
-                    null, null, "FAILURE", null
+                    "system", AuditEventCategory.SCHEDULED_ACTIVITY, "home-api-service", "cache.evict-all",
+                    null, null, AuditOutcome.FAILURE, null
             ));
             throw exception;
         }
