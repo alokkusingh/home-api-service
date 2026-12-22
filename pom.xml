@@ -20,6 +20,7 @@
 		<java.version>21</java.version>
 		<lombok.version>1.18.30</lombok.version>
 		<home.commons.version>2.1.30</home.commons.version>
+		<home.commons.audit.version>2.1.31</home.commons.audit.version>
 	</properties>
 
 	<dependencies>
@@ -52,6 +53,11 @@
 			<groupId>com.alok.home</groupId>
 			<artifactId>home-commons-dto</artifactId>
 			<version>${home.commons.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.alok.home</groupId>
+			<artifactId>home-commons-audit-client</artifactId>
+			<version>${home.commons.audit.version}</version>
 		</dependency>
 
 		<dependency>
