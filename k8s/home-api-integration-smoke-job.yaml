@@ -1,0 +1,65 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: home-api-integration-smoke-
+  namespace: home-stack
+  labels:
+    app: home-api-integration-smoke
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: home-api-integration-smoke
+        network/db-access: "false"
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: smoke-checks
+          image: curlimages/curl:8.12.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -ec
+          args:
+            - |
+              base_url=http://home-api-service.home-stack.svc.cluster.local:8081/home/api
+
+              check_get_200() {
+                path="$1"
+                if ! status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+                  --max-time 10 "${base_url}${path}"); then
+                  printf 'FAIL | GET %s | request failed\n' "$path"
+                  exit 1
+                fi
+                if [ "$status" != "200" ]; then
+                  printf 'FAIL | GET %s | expected HTTP 200, received %s\n' "$path" "$status"
+                  exit 1
+                fi
+                printf 'PASS | GET %s | HTTP %s\n' "$path" "$status"
+              }
+
+              check_get_200 /actuator/health/liveness
+              check_get_200 /actuator/health/readiness
+              check_get_200 /v3/api-docs
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true

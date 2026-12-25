@@ -47,10 +47,10 @@ public class TimelineControllerImpl extends TimelineController {
 
     @LogExecutionTime
     @Override
-    public ResponseEntity<LifeEventResponseDTO.EventDTO> getEventDetails(@PathVariable(value = "id") String id) {
+    public ResponseEntity<LifeEventResponseDTO.EventDTO> getEventDetails(@PathVariable(value = "id") Long id) {
         log.info("Fetching flat event timeline for logged in user session");
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.maxAge(cacheControlMaxAge, TimeUnit.SECONDS).noTransform().mustRevalidate())
-                .body(timelineService.getLifeEventDetails(Long.parseLong(id)));
+                .body(timelineService.getLifeEventDetails(id));
     }
 }

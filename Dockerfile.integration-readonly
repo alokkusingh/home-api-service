@@ -1,0 +1,20 @@
+# syntax=docker/dockerfile:1.4
+FROM alokkusingh/graalvm-ce:23.1.2-java21-v2-arm64 AS builder
+
+COPY src /home/app/src
+COPY pom.xml /home/app
+COPY native /home/app/native
+WORKDIR /home/app
+RUN --mount=type=secret,id=maven-settings,target=/usr/share/maven/conf/settings.xml mvn clean package
+
+FROM eclipse-temurin:21-jre-jammy
+RUN groupadd -g 600 singh && useradd -u 601 -g 600 -m alok
+RUN mkdir -p /opt/logs && chown -R alok:singh /opt
+COPY src/main/resources/keystore.jks /home/alok/keystore.jks
+COPY src/main/resources/truststore.jks /home/alok/trustore.jks
+COPY --from=builder /home/app/target/home-api-service-1.0.0-SNAPSHOT.jar /opt/app.jar
+RUN chown -R alok:singh /home/alok /opt
+USER alok
+WORKDIR /opt
+EXPOSE 8081
+ENTRYPOINT ["java", "--enable-preview", "-Djava.security.egd=file:/dev/urandom", "-jar", "/opt/app.jar"]

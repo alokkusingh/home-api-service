@@ -1,0 +1,32 @@
+spring:
+  datasource:
+    username: ${HOME_API_INTEGRATION_READONLY_DB_USERNAME}
+    password: ${HOME_API_INTEGRATION_READONLY_DB_PASSWORD}
+    hikari:
+      read-only: true
+      maximum-pool-size: 2
+      minimum-idle: 1
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  flyway:
+    enabled: false
+
+email:
+  url: ${EMAIL_URL:http://home-email-service:8081/home/email/send}
+  token:
+    issuer: ${EMAIL_TOKEN_ISSUER:home-stack-auth}
+    url: ${EMAIL_TOKEN_URL:http://home-auth-service:8081/home/auth/home/token/generate}
+    scope: ${EMAIL_TOKEN_SCOPE:home_api_ro}
+    audience: ${EMAIL_TOKEN_AUDIENCE:home-stack-email}
+    client-id: ${EMAIL_TOKEN_CLIENT_ID}
+    client-secret: ${EMAIL_TOKEN_CLIENT_SECRET}
+
+home-api:
+  integration-readonly:
+    expected-jdbc-url: ${HOME_API_INTEGRATION_READONLY_EXPECTED_JDBC_URL}
+    allow-root: ${HOME_API_INTEGRATION_READONLY_ALLOW_ROOT:false}
+    minimum-pass-percentage: ${HOME_API_INTEGRATION_READONLY_MINIMUM_PASS_PERCENTAGE:90}
+    report:
+      to: ${HOME_API_INTEGRATION_READONLY_REPORT_TO:alok.ku.singh@gmail.com}

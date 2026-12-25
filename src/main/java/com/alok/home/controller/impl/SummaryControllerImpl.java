@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.YearMonth;
 import java.util.concurrent.TimeUnit;
@@ -28,8 +29,8 @@ public class SummaryControllerImpl extends SummaryController {
 
     @LogExecutionTime
     public ResponseEntity<MonthlySummaryResponse> getMonthlySummary(
-            Integer lastXMonths,
-            YearMonth sinceMonth
+            @RequestParam(required = false) Integer lastXMonths,
+            @RequestParam(required = false, defaultValue = "2007-06") YearMonth sinceMonth
     ) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.maxAge(cacheControlMaxAge, TimeUnit.SECONDS).noTransform().mustRevalidate())

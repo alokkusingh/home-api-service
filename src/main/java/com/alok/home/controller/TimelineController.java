@@ -65,6 +65,6 @@ public abstract class TimelineController {
     })
     @GetMapping("/events/{id}")
     public abstract ResponseEntity<LifeEventResponseDTO.EventDTO> getEventDetails(
-            @PathVariable(value = "id") String id
+            @PathVariable(value = "id") Long id
     );
 }

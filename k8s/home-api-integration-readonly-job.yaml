@@ -1,0 +1,91 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: home-api-integration-readonly-
+  namespace: home-stack
+  labels:
+    app: home-api-integration-readonly
+    network/db-access: "true"
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: home-api-integration-readonly
+        network/db-access: "true"
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 601
+      containers:
+        - name: endpoint-checks
+          image: alokkusingh/home-api-service:api-integration-readonly-report-summary-20261225-r2
+          imagePullPolicy: Always
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              tail -n +1 -F logs/application.log 2>/dev/null &
+              tail_pid=$!
+              java --enable-preview -Djava.security.egd=file:/dev/urandom -jar /opt/app.jar
+              app_status=$?
+              kill "$tail_pid" 2>/dev/null || true
+              wait "$tail_pid" 2>/dev/null || true
+              exit "$app_status"
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod,integration-readonly
+            - name: SPRING_DATASOURCE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: home-api-cofig
+                  key: db-url
+            - name: HOME_API_INTEGRATION_READONLY_EXPECTED_JDBC_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: home-api-cofig
+                  key: db-url
+            - name: HOME_API_INTEGRATION_READONLY_ALLOW_ROOT
+              value: "true"
+            - name: HOME_API_INTEGRATION_READONLY_MINIMUM_PASS_PERCENTAGE
+              value: "90"
+            - name: HOME_API_INTEGRATION_READONLY_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: home-api-integration-readonly-db
+                  key: username
+            - name: HOME_API_INTEGRATION_READONLY_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: home-api-integration-readonly-db
+                  key: password
+            - name: EMAIL_TOKEN_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: home-api-secrets
+                  key: application-key
+            - name: EMAIL_TOKEN_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: home-api-secrets
+                  key: application-secret
+            - name: HOME_API_INTEGRATION_READONLY_REPORT_TO
+              value: alok.ku.singh@gmail.com
+            - name: AUDIT_SERVICE_URL
+              value: ""
+            - name: AUDIT_INGEST_API_KEY
+              value: ""
+            - name: LOGGING_LEVEL_COM_ALOK
+              value: ERROR
+            - name: LOGGING_LEVEL_COM_ALOK_HOME_TEST
+              value: INFO
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 768Mi

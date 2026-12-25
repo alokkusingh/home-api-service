@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -54,7 +55,7 @@ public class ExpenseControllerImpl extends ExpenseController {
                }
                try {
                    ym = java.time.YearMonth.of(Integer.parseInt(ymArr[0]), Integer.parseInt(ymArr[1]));
-               } catch (NumberFormatException e) {
+               } catch (NumberFormatException | DateTimeException e) {
                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "yearMonth must be in YYYY-MM format or 'current_month'", e);
                }
            }
